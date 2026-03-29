@@ -8,17 +8,21 @@ import PlaceIcon from "@mui/icons-material/Place";
 import LanguageIcon from "@mui/icons-material/Language";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import BookmarkOutlinedIcon from "@mui/icons-material/BookmarkOutlined";
+import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import Posts from "../../components/posts/Posts";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/authContext";
 import Update from "../../components/update/Update";
 import { useState } from "react";
+import moment from "moment";
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
+  const [activeTab, setActiveTab] = useState("posts");
   const { currentUser } = useContext(AuthContext);
 
   const userId = parseInt(useLocation().pathname.split("/")[2]);
@@ -37,6 +41,12 @@ const Profile = () => {
       })
   );
 
+  const { data: savedPosts } = useQuery(
+    ["savedPosts", userId],
+    () => makeRequest.get(`/saves?userId=${userId}`).then((res) => res.data),
+    { enabled: activeTab === "saved" && userId === currentUser.id }
+  );
+
   const queryClient = useQueryClient();
 
   const mutation = useMutation(
@@ -47,7 +57,6 @@ const Profile = () => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["relationship"]);
       },
     }
@@ -60,12 +69,12 @@ const Profile = () => {
   return (
     <div className="profile">
       {isLoading ? (
-        "loading"
+        "加载中..."
       ) : (
         <>
           <div className="images">
-            <img src={"/upload/"+data.coverPic} alt="" className="cover" />
-            <img src={"/upload/"+data.profilePic} alt="" className="profilePic" />
+            <img src={"/upload/" + data.coverPic} alt="" className="cover" />
+            <img src={"/upload/" + data.profilePic} alt="" className="profilePic" />
           </div>
           <div className="profileContainer">
             <div className="uInfo">
@@ -99,14 +108,14 @@ const Profile = () => {
                   </div>
                 </div>
                 {rIsLoading ? (
-                  "loading"
+                  "加载中..."
                 ) : userId === currentUser.id ? (
-                  <button onClick={() => setOpenUpdate(true)}>update</button>
+                  <button onClick={() => setOpenUpdate(true)}>编辑资料</button>
                 ) : (
                   <button onClick={handleFollow}>
                     {relationshipData.includes(currentUser.id)
-                      ? "Following"
-                      : "Follow"}
+                      ? "已关注"
+                      : "关注"}
                   </button>
                 )}
               </div>
@@ -115,7 +124,68 @@ const Profile = () => {
                 <MoreVertIcon />
               </div>
             </div>
-            <Posts userId={userId} />
+
+            <div className="profile-tabs">
+              <button
+                className={activeTab === "posts" ? "active" : ""}
+                onClick={() => setActiveTab("posts")}
+              >
+                <ArticleOutlinedIcon />
+                帖子
+              </button>
+              {userId === currentUser.id && (
+                <button
+                  className={activeTab === "saved" ? "active" : ""}
+                  onClick={() => setActiveTab("saved")}
+                >
+                  <BookmarkOutlinedIcon />
+                  收藏
+                </button>
+              )}
+            </div>
+
+            {activeTab === "posts" ? (
+              <Posts userId={userId} />
+            ) : (
+              <div className="saved-posts">
+                {savedPosts?.length > 0 ? (
+                  savedPosts.map((post) => (
+                    <Link
+                      to={`/profile/${post.userId}`}
+                      className="saved-post-item"
+                      key={post.id}
+                    >
+                      <div className="post-content">
+                        <div className="post-header">
+                          <img
+                            src={
+                              post.profilePic
+                                ? `/upload/${post.profilePic}`
+                                : "/default-avatar.png"
+                            }
+                            alt=""
+                          />
+                          <span className="author">{post.name}</span>
+                          <span className="time">
+                            {moment(post.savedAt).fromNow()}
+                          </span>
+                        </div>
+                        <p>{post.desc}</p>
+                        {post.img && (
+                          <img
+                            src={`/upload/${post.img}`}
+                            alt=""
+                            className="post-image"
+                          />
+                        )}
+                      </div>
+                    </Link>
+                  ))
+                ) : (
+                  <div className="no-saved">暂无收藏的帖子</div>
+                )}
+              </div>
+            )}
           </div>
         </>
       )}

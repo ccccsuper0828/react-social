@@ -1,5 +1,6 @@
 import { db } from "../connect.js";
 import jwt from "jsonwebtoken";
+import { createNotification } from "./notification.js";
 
 export const getLikes = (req,res)=>{
     const q = "SELECT userId FROM likes WHERE postId = ?";
@@ -25,6 +26,14 @@ export const addLike = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      const postQuery = "SELECT userId FROM posts WHERE id = ?";
+      db.query(postQuery, [req.body.postId], (postErr, postData) => {
+        if (!postErr && postData.length > 0 && postData[0].userId !== userInfo.id) {
+          createNotification(postData[0].userId, "like", userInfo.id, req.body.postId);
+        }
+      });
+      
       return res.status(200).json("Post has been liked.");
     });
   });

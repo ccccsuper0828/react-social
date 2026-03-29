@@ -42,6 +42,7 @@
             }
           }
         }
+
         button {
           position: absolute;
           top: 30px;
@@ -62,6 +63,17 @@
           max-height: 500px;
           object-fit: cover;
           margin-top: 20px;
+          border-radius: 8px;
+        }
+
+        .clickable-image {
+          cursor: pointer;
+          transition: transform 0.2s, box-shadow 0.2s;
+
+          &:hover {
+            transform: scale(1.01);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+          }
         }
       }
 
@@ -76,6 +88,10 @@
           gap: 10px;
           cursor: pointer;
           font-size: 14px;
+
+          &:hover {
+            color: #5271ff;
+          }
         }
       }
     }

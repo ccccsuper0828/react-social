@@ -1,5 +1,6 @@
 import { db } from "../connect.js";
 import jwt from "jsonwebtoken";
+import { createNotification } from "./notification.js";
 
 export const getRelationships = (req,res)=>{
     const q = "SELECT followerUserId FROM relationships WHERE followedUserId = ?";
@@ -25,6 +26,11 @@ export const addRelationship = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      if (req.body.userId !== userInfo.id) {
+        createNotification(req.body.userId, "follow", userInfo.id);
+      }
+      
       return res.status(200).json("Following");
     });
   });
