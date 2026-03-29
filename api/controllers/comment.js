@@ -1,6 +1,7 @@
 import { db } from "../connect.js";
 import jwt from "jsonwebtoken";
 import moment from "moment";
+import { createNotification } from "./notification.js";
 
 export const getComments = (req, res) => {
   const q = `SELECT c.*, u.id AS userId, name, profilePic FROM comments AS c JOIN users AS u ON (u.id = c.userId)
@@ -30,6 +31,14 @@ export const addComment = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      const postQuery = "SELECT userId FROM posts WHERE id = ?";
+      db.query(postQuery, [req.body.postId], (postErr, postData) => {
+        if (!postErr && postData.length > 0 && postData[0].userId !== userInfo.id) {
+          createNotification(postData[0].userId, "comment", userInfo.id, req.body.postId);
+        }
+      });
+      
       return res.status(200).json("Comment has been created.");
     });
   });

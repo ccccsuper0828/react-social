@@ -1,5 +1,43 @@
-.posts{
+.posts {
   display: flex;
   flex-direction: column;
   gap: 50px;
+
+  .refresh-indicator {
+    text-align: center;
+    padding: 15px;
+    color: var(--textColorSoft);
+    font-size: 14px;
+    background-color: var(--bgSoft);
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+
+  .loading-more {
+    text-align: center;
+    padding: 20px;
+    color: var(--textColorSoft);
+    font-size: 14px;
+  }
+
+  .no-more {
+    text-align: center;
+    padding: 20px;
+    color: var(--textColorSoft);
+    font-size: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .no-posts {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--textColorSoft);
+    font-size: 16px;
+    background-color: var(--bgSoft);
+    border-radius: 8px;
+  }
+
+  .observer-target {
+    height: 20px;
+  }
 }

@@ -9,10 +9,10 @@ export const getStories = (req, res) => {
   jwt.verify(token, "secretkey", (err, userInfo) => {
     if (err) return res.status(403).json("Token is not valid!");
 
-    //console.log(userId);
-
     const q = `SELECT s.*, name FROM stories AS s JOIN users AS u ON (u.id = s.userId)
-    LEFT JOIN relationships AS r ON (s.userId = r.followedUserId AND r.followerUserId= ?) LIMIT 4`;
+    LEFT JOIN relationships AS r ON (s.userId = r.followedUserId AND r.followerUserId= ?) 
+    WHERE s.createdAt >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+    ORDER BY s.createdAt DESC LIMIT 10`;
 
     db.query(q, [userInfo.id], (err, data) => {
       if (err) return res.status(500).json(err);
@@ -57,5 +57,14 @@ export const deleteStory = (req, res) => {
         return res.status(200).json("Story has been deleted.");
       return res.status(403).json("You can delete only your story!");
     });
+  });
+};
+
+export const deleteExpiredStories = (req, res) => {
+  const q = "DELETE FROM stories WHERE createdAt < DATE_SUB(NOW(), INTERVAL 24 HOUR)";
+  
+  db.query(q, (err, data) => {
+    if (err) return res.status(500).json(err);
+    return res.status(200).json("Expired stories deleted");
   });
 };

@@ -1,0 +1,217 @@
+.search-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 50px;
+  z-index: 1000;
+
+  .search-container {
+    background-color: var(--bg);
+    border-radius: 10px;
+    width: 500px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+    .search-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+
+      h2 {
+        margin: 0;
+        font-size: 20px;
+        color: var(--textColor);
+      }
+
+      .close-icon {
+        cursor: pointer;
+        color: var(--textColorSoft);
+
+        &:hover {
+          color: var(--textColor);
+        }
+      }
+    }
+
+    .search-input-wrapper {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+
+      svg {
+        color: var(--textColorSoft);
+      }
+
+      input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        font-size: 16px;
+        color: var(--textColor);
+        outline: none;
+
+        &::placeholder {
+          color: var(--textColorSoft);
+        }
+      }
+
+      button {
+        padding: 8px 16px;
+        border: none;
+        background-color: #5271ff;
+        color: white;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+
+        &:hover {
+          background-color: #4360e5;
+        }
+      }
+    }
+
+    .search-results {
+      padding: 10px 0;
+
+      .loading,
+      .error {
+        text-align: center;
+        padding: 20px;
+        color: var(--textColorSoft);
+      }
+
+      .error {
+        color: #ff6b6b;
+      }
+
+      .result-section {
+        h3 {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 10px 20px;
+          margin: 0;
+          font-size: 14px;
+          color: var(--textColorSoft);
+          background-color: var(--bgSoft);
+        }
+
+        .users-list {
+          .user-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: var(--textColor);
+            transition: background-color 0.2s;
+
+            &:hover {
+              background-color: var(--bgSoft);
+            }
+
+            img {
+              width: 45px;
+              height: 45px;
+              border-radius: 50%;
+              object-fit: cover;
+            }
+
+            .user-info {
+              display: flex;
+              flex-direction: column;
+
+              .name {
+                font-weight: 500;
+              }
+
+              .username {
+                font-size: 13px;
+                color: var(--textColorSoft);
+              }
+
+              .city {
+                font-size: 12px;
+                color: var(--textColorSoft);
+              }
+            }
+          }
+        }
+
+        .posts-list {
+          .post-item {
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            color: var(--textColor);
+            transition: background-color 0.2s;
+            border-bottom: 1px solid var(--border);
+
+            &:hover {
+              background-color: var(--bgSoft);
+            }
+
+            .post-content {
+              .post-header {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 8px;
+
+                img {
+                  width: 35px;
+                  height: 35px;
+                  border-radius: 50%;
+                  object-fit: cover;
+                }
+
+                .author {
+                  font-weight: 500;
+                }
+              }
+
+              .post-desc {
+                margin: 0 0 10px 0;
+                font-size: 14px;
+                line-height: 1.4;
+              }
+
+              .post-image {
+                width: 100%;
+                max-height: 200px;
+                object-fit: cover;
+                border-radius: 8px;
+              }
+            }
+          }
+        }
+
+        .no-results {
+          padding: 20px;
+          text-align: center;
+          color: var(--textColorSoft);
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+.dark {
+  .search-modal {
+    .search-container {
+      background-color: #1a1a1a;
+    }
+  }
+}
