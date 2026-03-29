@@ -1,5 +1,6 @@
 import { db } from "../connect.js";
 import jwt from "jsonwebtoken";
+import moment from "moment";
 
 export const getLikes = (req,res)=>{
     const q = "SELECT userId FROM likes WHERE postId = ?";
@@ -25,6 +26,26 @@ export const addLike = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      // Get post owner and create notification
+      const postQuery = "SELECT userId FROM posts WHERE id = ?";
+      db.query(postQuery, [req.body.postId], (err, postData) => {
+        if (!err && postData.length > 0 && postData[0].userId !== userInfo.id) {
+          const notifQ = "INSERT INTO notifications(`userId`, `senderId`, `type`, `postId`, `createdAt`, `isRead`) VALUES (?)";
+          const notifValues = [
+            postData[0].userId,
+            userInfo.id,
+            'like',
+            req.body.postId,
+            moment(Date.now()).format("YYYY-MM-DD HH:mm:ss"),
+            0
+          ];
+          db.query(notifQ, [notifValues], (err) => {
+            if (err) console.log(err);
+          });
+        }
+      });
+      
       return res.status(200).json("Post has been liked.");
     });
   });
