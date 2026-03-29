@@ -76,6 +76,19 @@
           gap: 10px;
           cursor: pointer;
           font-size: 14px;
+
+          &.right {
+            margin-left: auto;
+          }
+        }
+      }
+
+      .post-image {
+        cursor: pointer;
+        transition: opacity 0.2s;
+
+        &:hover {
+          opacity: 0.9;
         }
       }
     }

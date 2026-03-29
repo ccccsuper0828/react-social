@@ -22,6 +22,12 @@
     border-radius: 10px;
     overflow: hidden;
     position: relative;
+    cursor: pointer;
+    transition: transform 0.2s;
+
+    &:hover {
+      transform: scale(1.02);
+    }
 
     @include mobile {
       flex: none;
@@ -35,39 +41,218 @@
       height: 100%;
       object-fit: cover;
     }
+
     span {
       position: absolute;
       bottom: 10px;
       left: 10px;
       color: white;
       font-weight: 500;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+
       @include mobile {
         display: none;
       }
     }
 
-    button {
-      position: absolute;
-      bottom: 40px;
-      left: 10px;
-      color: white;
-      background-color: #5271ff;
-      border: none;
-      border-radius: 50%;
-      width: 30px;
-      height: 30px;
-      cursor: pointer;
-      font-size: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    &.create-story {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 
-      @include mobile {
-       left: 0;
-       right: 0;
-       top: 0;
-       bottom: 0;
-       margin: auto;
+      img {
+        opacity: 0.5;
+      }
+
+      .add-icon {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 40px;
+        height: 40px;
+        background-color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #5271ff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+
+        @include mobile {
+          width: 24px;
+          height: 24px;
+
+          svg {
+            font-size: 16px;
+          }
+        }
+      }
+    }
+  }
+
+  .story-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+  }
+
+  .story-modal {
+    background-color: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 450px;
+    max-height: 90vh;
+    overflow: hidden;
+
+    .theme-dark & {
+      background-color: #222;
+      color: white;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+
+      .theme-dark & {
+        border-bottom-color: #444;
+      }
+
+      h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .close-btn {
+        cursor: pointer;
+        color: #666;
+
+        .theme-dark & {
+          color: #aaa;
+        }
+      }
+    }
+
+    .modal-content {
+      padding: 20px;
+      min-height: 300px;
+
+      .upload-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 250px;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        .theme-dark & {
+          border-color: #555;
+        }
+
+        &:hover {
+          border-color: #5271ff;
+          background-color: rgba(82, 113, 255, 0.05);
+        }
+
+        .upload-icon {
+          font-size: 48px;
+          color: #888;
+          margin-bottom: 15px;
+        }
+
+        p {
+          margin: 5px 0;
+          color: #666;
+
+          .theme-dark & {
+            color: #aaa;
+          }
+
+          &.hint {
+            font-size: 12px;
+            color: #888;
+          }
+        }
+      }
+
+      .preview-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 250px;
+
+        .image-preview {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: contain;
+          border-radius: 8px;
+        }
+      }
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 15px;
+      padding: 20px;
+      border-top: 1px solid #eee;
+
+      .theme-dark & {
+        border-top-color: #444;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &.cancel-btn {
+          background-color: #f0f0f0;
+          color: #333;
+
+          .theme-dark & {
+            background-color: #444;
+            color: white;
+          }
+
+          &:hover {
+            background-color: #e0e0e0;
+
+            .theme-dark & {
+              background-color: #555;
+            }
+          }
+        }
+
+        &.create-btn {
+          background-color: #5271ff;
+          color: white;
+
+          &:hover:not(:disabled) {
+            background-color: #4161ee;
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
       }
     }
   }

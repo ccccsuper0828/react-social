@@ -23,6 +23,12 @@
         font-weight: bold;
         font-size: 20px;
         color: themed("logo");
+        cursor: pointer;
+      }
+
+      svg {
+        cursor: pointer;
+        font-size: 20px;
       }
 
       .search {
@@ -32,12 +38,14 @@
         border: 1px solid themed("border");
         border-radius: 5px;
         padding: 5px;
+        cursor: pointer;
 
         input {
           border: none;
           width: 500px;
           background-color: transparent;
           color: themed("textColor");
+          cursor: pointer;
 
           @include mobile{
             display: none;
@@ -59,11 +67,37 @@
         display: none;
       }
 
+      svg {
+        cursor: pointer;
+        font-size: 20px;
+      }
+
+      .icon-wrapper {
+        position: relative;
+
+        .badge {
+          position: absolute;
+          top: -8px;
+          right: -8px;
+          background-color: #e74c3c;
+          color: white;
+          font-size: 10px;
+          font-weight: bold;
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+
       .user {
         display: flex;
         align-items: center;
         gap: 10px;
         font-weight: 500;
+        cursor: pointer;
 
         @include tablet{
           display: none;
