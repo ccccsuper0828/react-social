@@ -7,6 +7,9 @@ import commentRoutes from "./routes/comments.js";
 import likeRoutes from "./routes/likes.js";
 import storyRoutes from "./routes/stories.js";
 import relationshipRoutes from "./routes/relationships.js";
+import favoriteRoutes from "./routes/favorites.js";
+import messageRoutes from "./routes/messages.js";
+import notificationRoutes from "./routes/notifications.js";
 import cors from "cors";
 import multer from "multer";
 import cookieParser from "cookie-parser";
@@ -47,6 +50,9 @@ app.use("/api/comments", commentRoutes);
 app.use("/api/likes", likeRoutes);
 app.use("/api/relationships", relationshipRoutes);
 app.use("/api/stories", storyRoutes);
+app.use("/api/favorites", favoriteRoutes);
+app.use("/api/messages", messageRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.listen(8800, () => {
   console.log("API working!");

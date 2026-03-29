@@ -19,11 +19,12 @@ import { useState } from "react";
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
+  const [activeTab, setActiveTab] = useState("posts");
   const { currentUser } = useContext(AuthContext);
 
   const userId = parseInt(useLocation().pathname.split("/")[2]);
 
-  const { isLoading, error, data } = useQuery(["user"], () =>
+  const { isLoading, error, data } = useQuery(["user", userId], () =>
     makeRequest.get("/users/find/" + userId).then((res) => {
       return res.data;
     })
@@ -47,7 +48,6 @@ const Profile = () => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
         queryClient.invalidateQueries(["relationship"]);
       },
     }
@@ -115,7 +115,25 @@ const Profile = () => {
                 <MoreVertIcon />
               </div>
             </div>
-            <Posts userId={userId} />
+
+            <div className="profile-tabs">
+              <button
+                className={activeTab === "posts" ? "active" : ""}
+                onClick={() => setActiveTab("posts")}
+              >
+                帖子
+              </button>
+              {userId === currentUser.id && (
+                <button
+                  className={activeTab === "favorites" ? "active" : ""}
+                  onClick={() => setActiveTab("favorites")}
+                >
+                  收藏
+                </button>
+              )}
+            </div>
+
+            <Posts userId={userId} type={activeTab} />
           </div>
         </>
       )}
