@@ -30,6 +30,27 @@ export const addComment = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      // Get post owner and create notification
+      const postQuery = "SELECT userId FROM posts WHERE id = ?";
+      db.query(postQuery, [req.body.postId], (err, postData) => {
+        if (!err && postData.length > 0 && postData[0].userId !== userInfo.id) {
+          const notifQ = "INSERT INTO notifications(`userId`, `senderId`, `type`, `postId`, `content`, `createdAt`, `isRead`) VALUES (?)";
+          const notifValues = [
+            postData[0].userId,
+            userInfo.id,
+            'comment',
+            req.body.postId,
+            req.body.desc.substring(0, 100),
+            moment(Date.now()).format("YYYY-MM-DD HH:mm:ss"),
+            0
+          ];
+          db.query(notifQ, [notifValues], (err) => {
+            if (err) console.log(err);
+          });
+        }
+      });
+      
       return res.status(200).json("Comment has been created.");
     });
   });

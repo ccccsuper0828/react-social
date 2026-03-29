@@ -9,12 +9,26 @@ export const getStories = (req, res) => {
   jwt.verify(token, "secretkey", (err, userInfo) => {
     if (err) return res.status(403).json("Token is not valid!");
 
-    //console.log(userId);
+    // Clean up expired stories first
+    const cleanupQ = "DELETE FROM stories WHERE expiresAt < NOW()";
+    db.query(cleanupQ, (err) => {
+      if (err) console.log("Error cleaning up expired stories:", err);
+    });
 
-    const q = `SELECT s.*, name FROM stories AS s JOIN users AS u ON (u.id = s.userId)
-    LEFT JOIN relationships AS r ON (s.userId = r.followedUserId AND r.followerUserId= ?) LIMIT 4`;
+    // Get stories from followed users and current user
+    const q = `SELECT DISTINCT s.*, u.name, u.profilePic 
+               FROM stories AS s 
+               JOIN users AS u ON (u.id = s.userId)
+               WHERE s.userId = ? 
+                  OR s.userId IN (
+                    SELECT followedUserId FROM relationships 
+                    WHERE followerUserId = ?
+                  )
+               AND s.expiresAt > NOW()
+               ORDER BY s.createdAt DESC 
+               LIMIT 20`;
 
-    db.query(q, [userInfo.id], (err, data) => {
+    db.query(q, [userInfo.id, userInfo.id], (err, data) => {
       if (err) return res.status(500).json(err);
       return res.status(200).json(data);
     });
@@ -28,10 +42,14 @@ export const addStory = (req, res) => {
   jwt.verify(token, "secretkey", (err, userInfo) => {
     if (err) return res.status(403).json("Token is not valid!");
 
-    const q = "INSERT INTO stories(`img`, `createdAt`, `userId`) VALUES (?)";
+    const now = moment(Date.now());
+    const expiresAt = now.clone().add(24, 'hours');
+
+    const q = "INSERT INTO stories(`img`, `createdAt`, `expiresAt`, `userId`) VALUES (?)";
     const values = [
       req.body.img,
-      moment(Date.now()).format("YYYY-MM-DD HH:mm:ss"),
+      now.format("YYYY-MM-DD HH:mm:ss"),
+      expiresAt.format("YYYY-MM-DD HH:mm:ss"),
       userInfo.id,
     ];
 

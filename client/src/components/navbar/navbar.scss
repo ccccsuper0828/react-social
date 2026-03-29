@@ -59,6 +59,37 @@
         display: none;
       }
 
+      a {
+        color: themed("textColor");
+        text-decoration: none;
+      }
+
+      .iconWrapper {
+        position: relative;
+        cursor: pointer;
+
+        .badge {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          background: #ff4757;
+          color: white;
+          font-size: 10px;
+          padding: 2px 5px;
+          border-radius: 10px;
+          min-width: 16px;
+          text-align: center;
+        }
+
+        .dropdown {
+          position: absolute;
+          top: 100%;
+          right: -20px;
+          margin-top: 10px;
+          z-index: 1000;
+        }
+      }
+
       .user {
         display: flex;
         align-items: center;

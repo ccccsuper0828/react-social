@@ -1,5 +1,6 @@
 import { db } from "../connect.js";
 import jwt from "jsonwebtoken";
+import moment from "moment";
 
 export const getRelationships = (req,res)=>{
     const q = "SELECT followerUserId FROM relationships WHERE followedUserId = ?";
@@ -25,6 +26,20 @@ export const addRelationship = (req, res) => {
 
     db.query(q, [values], (err, data) => {
       if (err) return res.status(500).json(err);
+      
+      // Create follow notification
+      const notifQ = "INSERT INTO notifications(`userId`, `senderId`, `type`, `createdAt`, `isRead`) VALUES (?)";
+      const notifValues = [
+        req.body.userId,
+        userInfo.id,
+        'follow',
+        moment(Date.now()).format("YYYY-MM-DD HH:mm:ss"),
+        0
+      ];
+      db.query(notifQ, [notifValues], (err) => {
+        if (err) console.log(err);
+      });
+      
       return res.status(200).json("Following");
     });
   });

@@ -8,10 +8,13 @@ import PlaceIcon from "@mui/icons-material/Place";
 import LanguageIcon from "@mui/icons-material/Language";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
+import BookmarkIcon from "@mui/icons-material/Bookmark";
+import GridOnIcon from "@mui/icons-material/GridOn";
 import Posts from "../../components/posts/Posts";
+import Post from "../../components/post/Post";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { makeRequest } from "../../axios";
-import { useLocation } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../../context/authContext";
 import Update from "../../components/update/Update";
@@ -19,22 +22,30 @@ import { useState } from "react";
 
 const Profile = () => {
   const [openUpdate, setOpenUpdate] = useState(false);
+  const [activeTab, setActiveTab] = useState("posts"); // 'posts' or 'saved'
   const { currentUser } = useContext(AuthContext);
 
   const userId = parseInt(useLocation().pathname.split("/")[2]);
+  const isOwnProfile = userId === currentUser.id;
 
-  const { isLoading, error, data } = useQuery(["user"], () =>
+  const { isLoading, error, data } = useQuery(["user", userId], () =>
     makeRequest.get("/users/find/" + userId).then((res) => {
       return res.data;
     })
   );
 
   const { isLoading: rIsLoading, data: relationshipData } = useQuery(
-    ["relationship"],
+    ["relationship", userId],
     () =>
       makeRequest.get("/relationships?followedUserId=" + userId).then((res) => {
         return res.data;
       })
+  );
+
+  const { data: savedPosts } = useQuery(
+    ["savedPosts"],
+    () => makeRequest.get("/saves").then((res) => res.data),
+    { enabled: isOwnProfile && activeTab === "saved" }
   );
 
   const queryClient = useQueryClient();
@@ -47,8 +58,7 @@ const Profile = () => {
     },
     {
       onSuccess: () => {
-        // Invalidate and refetch
-        queryClient.invalidateQueries(["relationship"]);
+        queryClient.invalidateQueries(["relationship", userId]);
       },
     }
   );
@@ -64,8 +74,8 @@ const Profile = () => {
       ) : (
         <>
           <div className="images">
-            <img src={"/upload/"+data.coverPic} alt="" className="cover" />
-            <img src={"/upload/"+data.profilePic} alt="" className="profilePic" />
+            <img src={"/upload/" + data.coverPic} alt="" className="cover" />
+            <img src={"/upload/" + data.profilePic} alt="" className="profilePic" />
           </div>
           <div className="profileContainer">
             <div className="uInfo">
@@ -100,7 +110,7 @@ const Profile = () => {
                 </div>
                 {rIsLoading ? (
                   "loading"
-                ) : userId === currentUser.id ? (
+                ) : isOwnProfile ? (
                   <button onClick={() => setOpenUpdate(true)}>update</button>
                 ) : (
                   <button onClick={handleFollow}>
@@ -111,11 +121,45 @@ const Profile = () => {
                 )}
               </div>
               <div className="right">
-                <EmailOutlinedIcon />
+                <Link to="/messages">
+                  <EmailOutlinedIcon />
+                </Link>
                 <MoreVertIcon />
               </div>
             </div>
-            <Posts userId={userId} />
+
+            {/* Tabs */}
+            <div className="tabs">
+              <button
+                className={activeTab === "posts" ? "active" : ""}
+                onClick={() => setActiveTab("posts")}
+              >
+                <GridOnIcon /> 帖子
+              </button>
+              {isOwnProfile && (
+                <button
+                  className={activeTab === "saved" ? "active" : ""}
+                  onClick={() => setActiveTab("saved")}
+                >
+                  <BookmarkIcon /> 收藏
+                </button>
+              )}
+            </div>
+
+            {/* Content */}
+            <div className="content">
+              {activeTab === "posts" ? (
+                <Posts userId={userId} />
+              ) : (
+                <div className="savedPosts">
+                  {savedPosts?.length === 0 ? (
+                    <div className="empty">暂无收藏</div>
+                  ) : (
+                    savedPosts?.map((post) => <Post post={post} key={post.id} />)
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </>
       )}
